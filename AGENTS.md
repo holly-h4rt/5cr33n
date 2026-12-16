@@ -1,0 +1,40 @@
+# AGENTS.md
+
+## Project
+
+5cr33n is a privacy-first Android browser: Kotlin, Jetpack Compose, WebView, Room,
+DataStore. Package `com.screen.browser`. `minSdk 26`, `targetSdk 34`, `arm64-v8a` only.
+
+## Build and test
+
+```bash
+./gradlew assembleDebug          # APK at app/build/outputs/apk/debug/app-debug.apk
+./gradlew testDebugUnitTest      # JVM tests (URL, tracker, HTTPS, grade)
+./gradlew lintDebug              # must stay at 0 errors
+./gradlew connectedDebugAndroidTest  # needs a device/emulator
+```
+
+In this workspace the toolchain is `/workspace/jdk17` and `/workspace/android-sdk`.
+Export `JAVA_HOME` and `ANDROID_HOME` before Gradle, and keep `local.properties`
+untracked.
+
+## Architecture
+
+- `browser/TabManager` owns tab lifecycle and persistence. WebViews are created lazily
+  by `BrowserTab.view` and are hosted by `ui/ScreenAppRoot` through `AndroidView`.
+- `BrowserTab` must not name a property `settings`: it shadows `WebView.settings`
+  inside `apply` blocks. Use `settingsRepository`.
+- `BrowserWebViewClient` blocks third-party tracker requests and upgrades HTTP to HTTPS.
+  `view.url` is a `String`; parse with `Uri.parse` before reading `host`.
+- `privacy/TrackerBlocker` matches registrable domains and only blocks third-party
+  requests. The list is `app/src/main/assets/blocklist.txt`.
+- Fire flow: navigate Home first, wait 150 ms so Compose detaches WebViews, then destroy
+  tabs and clear storage in `privacy/FireController`.
+
+## Conventions
+
+- App labels and content descriptions used by tests live in `res/values/strings.xml`;
+  short Compose chrome labels are inline.
+- Colors and type live in `ui/theme`. Use `ScreenTheme` for previews and tests.
+- Do not add telemetry, analytics, or remote config. The app must work offline except for
+  pages the user visits.
