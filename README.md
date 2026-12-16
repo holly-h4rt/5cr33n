@@ -127,6 +127,12 @@ or emulator:
 `.github/workflows/android.yml` runs unit tests, lint, and a debug build on every push
 and pull request, then uploads the APK as an artifact.
 
+`.github/workflows/release-unsigned.yml` builds an unsigned release APK.
+
+`.github/workflows/release-mock-signed.yml` is a manual workflow that builds a release
+APK and signs it with an ephemeral key generated during the run. Use it for local
+testing only; it is not suitable for distribution or updates.
+
 ## License
 
 MIT. See `LICENSE`.
