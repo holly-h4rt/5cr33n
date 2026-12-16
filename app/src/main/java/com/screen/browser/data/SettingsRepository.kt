@@ -51,6 +51,8 @@ data class AppSettings(
     val clearOnExit: Boolean = false,
     val theme: AppTheme = AppTheme.Dark,
     val desktopMode: Boolean = false,
+    val webViewDebugging: Boolean = false,
+    val logCapture: Boolean = false,
 )
 
 private val Context.settingsDataStore by preferencesDataStore(name = "settings")
@@ -79,6 +81,10 @@ class SettingsRepository(context: Context) {
 
     fun setDesktopMode(enabled: Boolean) = edit { it[DESKTOP_MODE] = enabled }
 
+    fun setWebViewDebugging(enabled: Boolean) = edit { it[WEBVIEW_DEBUGGING] = enabled }
+
+    fun setLogCapture(enabled: Boolean) = edit { it[LOG_CAPTURE] = enabled }
+
     private fun edit(block: (MutablePreferences) -> Unit) {
         settingsScope.launch { appContext.settingsDataStore.edit(block) }
     }
@@ -91,6 +97,8 @@ class SettingsRepository(context: Context) {
             clearOnExit = preferences[CLEAR_ON_EXIT] ?: false,
             theme = AppTheme.fromKey(preferences[THEME]),
             desktopMode = preferences[DESKTOP_MODE] ?: false,
+            webViewDebugging = preferences[WEBVIEW_DEBUGGING] ?: false,
+            logCapture = preferences[LOG_CAPTURE] ?: false,
         )
 
     private companion object {
@@ -100,5 +108,7 @@ class SettingsRepository(context: Context) {
         val CLEAR_ON_EXIT = booleanPreferencesKey("clear_on_exit")
         val THEME = stringPreferencesKey("theme")
         val DESKTOP_MODE = booleanPreferencesKey("desktop_mode")
+        val WEBVIEW_DEBUGGING = booleanPreferencesKey("webview_debugging")
+        val LOG_CAPTURE = booleanPreferencesKey("log_capture")
     }
 }
