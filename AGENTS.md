@@ -26,7 +26,8 @@ untracked.
 - `BrowserTab` must not name a property `settings`: it shadows `WebView.settings`
   inside `apply` blocks. Use `settingsRepository`.
 - `BrowserWebViewClient` blocks third-party tracker requests and upgrades HTTP to HTTPS.
-  `view.url` is a `String`; parse with `toUri()` before reading `host`.
+  `shouldInterceptRequest` runs off the main thread: never call WebView methods there.
+  Read the page URL from `tab.currentUrl`, and post UI state updates to the main thread.
 - `privacy/TrackerBlocker` matches registrable domains and only blocks third-party
   requests. The list is `app/src/main/assets/blocklist.txt`.
 - Fire flow: navigate Home first, wait 150 ms so Compose detaches WebViews, then destroy

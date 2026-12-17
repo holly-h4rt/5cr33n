@@ -7,6 +7,8 @@ import android.content.ContextWrapper
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.os.Handler
+import android.os.Looper
 import android.view.ContextThemeWrapper
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -32,6 +34,7 @@ class BrowserTab(
     private val httpsUpgrader: HttpsUpgrader,
     private val settingsRepository: SettingsRepository,
 ) {
+    @Volatile
     var currentUrl: String = initialUrl
         private set
     var title: String = initialTitle
@@ -56,6 +59,7 @@ class BrowserTab(
     internal var onExternalUrl: ((String) -> Unit)? = null
     internal var onPageVisited: ((String, String) -> Unit)? = null
 
+    private val mainHandler = Handler(Looper.getMainLooper())
     private val contextWrapper = MutableContextWrapper(
         ContextThemeWrapper(context, R.style.Theme_ScreenBrowser),
     )
@@ -104,7 +108,7 @@ class BrowserTab(
         isHttps = target.startsWith("https://", ignoreCase = true)
         progress = 0
         peekView()?.loadUrl(target)
-        onStateChanged?.invoke()
+        notifyStateChanged()
     }
 
     internal fun requestInsecureFallback(httpsUrl: String) {
@@ -114,7 +118,7 @@ class BrowserTab(
         val fallback = uri.buildUpon().scheme("http").build().toString()
         if (insecureFallbackUrl != fallback) {
             insecureFallbackUrl = fallback
-            onStateChanged?.invoke()
+            notifyStateChanged()
         }
     }
 
@@ -127,7 +131,7 @@ class BrowserTab(
     fun dismissInsecureFallback() {
         if (insecureFallbackUrl == null) return
         insecureFallbackUrl = null
-        onStateChanged?.invoke()
+        notifyStateChanged()
     }
 
     fun reload() {
@@ -204,8 +208,21 @@ class BrowserTab(
     }
 
     internal fun recordBlocked(host: String) {
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            mainHandler.post { recordBlocked(host) }
+            return
+        }
+        if (destroyed) return
         if (blockedDomains.size >= 100) return
-        if (blockedDomains.add(TrackerBlocker.normalize(host))) onStateChanged?.invoke()
+        if (blockedDomains.add(TrackerBlocker.normalize(host))) notifyStateChanged()
+    }
+
+    private fun notifyStateChanged() {
+        if (Looper.myLooper() == Looper.getMainLooper()) {
+            onStateChanged?.invoke()
+        } else {
+            mainHandler.post { onStateChanged?.invoke() }
+        }
     }
 
     internal fun onPageStarted(url: String) {
@@ -216,7 +233,7 @@ class BrowserTab(
         progress = 0
         canGoBack = webView?.canGoBack() ?: false
         canGoForward = webView?.canGoForward() ?: false
-        onStateChanged?.invoke()
+        notifyStateChanged()
     }
 
     internal fun onPageFinished(web: WebView, url: String) {
@@ -228,7 +245,7 @@ class BrowserTab(
         canGoForward = web.canGoForward()
         progress = 100
         lastVisitedAt = System.currentTimeMillis()
-        onStateChanged?.invoke()
+        notifyStateChanged()
         if (url.startsWith("http")) onPageVisited?.invoke(url, title)
     }
 
@@ -236,7 +253,7 @@ class BrowserTab(
         currentUrl = url
         canGoBack = web.canGoBack()
         canGoForward = web.canGoForward()
-        onStateChanged?.invoke()
+        notifyStateChanged()
     }
 
     private fun resolveUrl(url: String): String? {

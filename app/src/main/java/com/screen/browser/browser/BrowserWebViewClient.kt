@@ -32,7 +32,8 @@ class BrowserWebViewClient(
         if (!current.trackerBlocking || !tab.protectionEnabled) return null
 
         val requestHost = request.url?.host ?: return null
-        val pageHost = view.url?.let { it.toUri().host }
+        // shouldInterceptRequest runs on a background thread; never touch the WebView here.
+        val pageHost = tab.currentUrl.toUri().host
         if (!blocker.shouldBlock(pageHost, requestHost)) return null
 
         tab.recordBlocked(requestHost)
