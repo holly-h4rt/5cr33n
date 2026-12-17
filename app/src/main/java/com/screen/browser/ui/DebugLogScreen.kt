@@ -94,7 +94,7 @@ fun DebugLogScreen(
             ) {
                 item {
                     Text(
-                        text = "In-memory events from this debug build. Nothing is uploaded or saved.",
+                        text = "In-memory events from this debug build. Optional file capture is controlled in Settings.",
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
                         modifier = Modifier.padding(bottom = 10.dp),

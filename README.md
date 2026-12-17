@@ -25,8 +25,9 @@ inside the APK, and the fire button wipes everything the app stored.
 - Up to 12 tabs with thumbnails, persisted across process death.
 - Bookmarks and history stored locally in Room, with swipe-to-delete.
 - Find in page, desktop mode, file uploads, and external app intents.
-- Debug builds include an in-app debug log in Settings. Events stay in memory and are
-  never uploaded or saved.
+- Debug builds include Settings controls for WebView remote debugging and an in-app
+  debug log. Logs stay in memory by default; optional file capture stays in app-private
+  storage until you share or clear it.
 - Dark, light, or system theme. Sora for UI, JetBrains Mono for labels.
 - HTTPS upgrades by default, third-party cookies disabled, Safe Browsing enabled.
 
@@ -55,7 +56,7 @@ app/src/main/java/com/screen/browser/
 ├── MainActivity.kt          edge-to-edge host, intent + file chooser plumbing
 ├── BrowserViewModel.kt      screen state, settings, tabs, fire orchestration
 ├── ScreenApp.kt             Application
-├── AppLog.kt                debug-only logcat output and in-memory entries
+├── AppLog.kt                debug logcat, in-memory entries, optional file capture
 ├── browser/
 │   ├── BrowserTab.kt        one WebView + its state
 │   ├── BrowserWebViewClient.kt   blocking, HTTPS upgrade, external intents
