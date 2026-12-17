@@ -25,10 +25,9 @@ inside the APK, and the fire button wipes everything the app stored.
 - Up to 12 tabs with thumbnails, persisted across process death.
 - Bookmarks and history stored locally in Room, with swipe-to-delete.
 - Find in page, desktop mode, file uploads, and external app intents.
-- Debug builds include an in-app debug log in Settings. Events stay in memory and are
-  never uploaded or saved.
-- Local crash reports are stored in app-private storage and can be reviewed or shared
-  from Settings. Nothing is uploaded automatically.
+- Debug builds include Settings controls for WebView remote debugging and an in-app
+  debug log. Logs stay in memory by default; optional file capture stays in app-private
+  storage until you share or clear it.
 - Dark, light, or system theme. Sora for UI, JetBrains Mono for labels.
 - HTTPS upgrades by default, third-party cookies disabled, Safe Browsing enabled.
 
@@ -57,9 +56,7 @@ app/src/main/java/com/screen/browser/
 ├── MainActivity.kt          edge-to-edge host, intent + file chooser plumbing
 ├── BrowserViewModel.kt      screen state, settings, tabs, fire orchestration
 ├── ScreenApp.kt             Application
-├── AppLog.kt                debug-only logcat output and in-memory entries
-├── crash/
-│   └── CrashReporter.kt     local uncaught-exception reports
+├── AppLog.kt                debug logcat, in-memory entries, optional file capture
 ├── browser/
 │   ├── BrowserTab.kt        one WebView + its state
 │   ├── BrowserWebViewClient.kt   blocking, HTTPS upgrade, external intents
@@ -131,6 +128,12 @@ or emulator:
 
 `.github/workflows/android.yml` runs unit tests, lint, and a debug build on every push
 and pull request, then uploads the APK as an artifact.
+
+`.github/workflows/release-unsigned.yml` builds an unsigned release APK.
+
+`.github/workflows/release-mock-signed.yml` is a manual workflow that builds a release
+APK and signs it with an ephemeral key generated during the run. Use it for local
+testing only; it is not suitable for distribution or updates.
 
 ## License
 

@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -63,7 +64,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
     val debugLogs: StateFlow<List<DebugLogEntry>> = AppLog.entries
-    val crashReports: StateFlow<List<CrashReport>> = CrashReporter.reports
+    val hasCapturedLog: StateFlow<Boolean> = AppLog.hasCapturedLog
     val tabs: StateFlow<List<TabSnapshot>> = tabManager.tabs
     val activeTab: StateFlow<TabSnapshot?> = tabManager.activeTab
 
@@ -86,6 +87,14 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         tabManager.onPageVisited = { url, title ->
             viewModelScope.launch {
                 library.recordVisit(title.ifBlank { UrlUtils.displayUrl(url) }, url)
+            }
+        }
+        viewModelScope.launch {
+            settings.collect { current ->
+                if (BuildConfig.DEBUG) {
+                    WebView.setWebContentsDebuggingEnabled(current.webViewDebugging)
+                    AppLog.setCaptureEnabled(current.logCapture)
+                }
             }
         }
     }
@@ -166,6 +175,42 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         AppLog.d("Setting desktop mode: $enabled")
         settingsRepository.setDesktopMode(enabled)
         tabManager.applyDesktopMode(enabled)
+    }
+
+    fun setWebViewDebugging(enabled: Boolean) {
+        AppLog.d("Setting WebView debugging: $enabled")
+        if (BuildConfig.DEBUG) WebView.setWebContentsDebuggingEnabled(enabled)
+        settingsRepository.setWebViewDebugging(enabled)
+    }
+
+    fun setLogCapture(enabled: Boolean) {
+        AppLog.d("Setting log capture: $enabled")
+        settingsRepository.setLogCapture(enabled)
+        AppLog.setCaptureEnabled(enabled)
+    }
+
+    fun shareCapturedLog() {
+        val file = AppLog.capturedLogFile() ?: return
+        if (!file.exists()) return
+        val app = getApplication<Application>()
+        val uri = FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", file)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newUri(app.contentResolver, "5cr33n debug log", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        runCatching {
+            app.startActivity(
+                Intent.createChooser(send, "Share debug log")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }.onFailure { AppLog.w("Share debug log failed", it) }
+    }
+
+    fun clearCapturedLog() {
+        AppLog.d("Clear captured log requested")
+        AppLog.clearCapturedLog()
     }
 
     fun findInPage(query: String) {

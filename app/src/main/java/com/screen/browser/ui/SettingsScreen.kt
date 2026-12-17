@@ -18,10 +18,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.BugReport
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -59,8 +62,11 @@ fun SettingsScreen(
     onTheme: (AppTheme) -> Unit,
     onClearData: () -> Unit,
     onOpenDebugLog: () -> Unit,
-    crashReportCount: Int,
-    onOpenCrashReports: () -> Unit,
+    onWebViewDebugging: (Boolean) -> Unit,
+    onLogCapture: (Boolean) -> Unit,
+    hasCapturedLog: Boolean,
+    onShareCapturedLog: () -> Unit,
+    onClearCapturedLog: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -220,6 +226,46 @@ fun SettingsScreen(
             if (BuildConfig.DEBUG) {
                 item { SectionHeader("DEBUG") }
                 item {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.BugReport,
+                        title = "WebView debugger",
+                        subtitle = "Enable Chrome DevTools remote debugging",
+                        checked = settings.webViewDebugging,
+                        onCheckedChange = onWebViewDebugging,
+                    )
+                }
+                item {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Description,
+                        title = "Capture logs",
+                        subtitle = "Write debug events to a local file",
+                        checked = settings.logCapture,
+                        onCheckedChange = onLogCapture,
+                    )
+                }
+                item {
+                    SettingActionRow(
+                        icon = Icons.Rounded.Share,
+                        title = "Share captured log",
+                        subtitle = if (hasCapturedLog) {
+                            "Send the local log file"
+                        } else {
+                            "No captured log yet"
+                        },
+                        enabled = hasCapturedLog,
+                        onClick = onShareCapturedLog,
+                    )
+                }
+                item {
+                    SettingActionRow(
+                        icon = Icons.Rounded.Delete,
+                        title = "Clear captured log",
+                        subtitle = "Delete the local log file",
+                        enabled = hasCapturedLog,
+                        onClick = onClearCapturedLog,
+                    )
+                }
+                item {
                     SettingActionRow(
                         icon = Icons.Rounded.BugReport,
                         title = "Debug log",
@@ -325,20 +371,27 @@ private fun SettingActionRow(
     icon: ImageVector,
     title: String,
     subtitle: String,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
+    val primary = if (enabled) colors.onSurface else colors.onSurface.copy(alpha = 0.38f)
+    val secondary = if (enabled) {
+        colors.onSurfaceVariant
+    } else {
+        colors.onSurfaceVariant.copy(alpha = 0.38f)
+    }
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = colors.onSurfaceVariant,
+            tint = secondary,
             modifier = Modifier.size(19.dp),
         )
         Spacer(Modifier.width(14.dp))
@@ -346,13 +399,13 @@ private fun SettingActionRow(
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyLarge,
-                color = colors.onSurface,
+                color = primary,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = subtitle,
                 style = MaterialTheme.typography.bodySmall,
-                color = colors.onSurfaceVariant,
+                color = secondary,
             )
         }
     }
