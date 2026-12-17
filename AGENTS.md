@@ -36,6 +36,6 @@ untracked.
 
 - App labels and content descriptions used by tests live in `res/values/strings.xml`;
   short Compose chrome labels are inline.
-- Colors and type live in `ui/theme`. Use `ScreenTheme` for previews and tests.
+- Colors and type live in `ui/theme`. Use `ScreenTheme` in Compose tests.
 - Do not add telemetry, analytics, or remote config. The app must work offline except for
   pages the user visits.
