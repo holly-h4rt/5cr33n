@@ -169,7 +169,7 @@ class TabManager(
             onStateChanged = { refresh() }
             onExternalUrl = { openExternal(it) }
             onPageVisited = { visitedUrl, visitedTitle ->
-                onPageVisited?.invoke(visitedUrl, visitedTitle)
+                this@TabManager.onPageVisited?.invoke(visitedUrl, visitedTitle)
             }
         }
 
