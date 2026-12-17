@@ -27,6 +27,8 @@ inside the APK, and the fire button wipes everything the app stored.
 - Find in page, desktop mode, file uploads, and external app intents.
 - Debug builds include an in-app debug log in Settings. Events stay in memory and are
   never uploaded or saved.
+- Local crash reports are stored in app-private storage and can be reviewed or shared
+  from Settings. Nothing is uploaded automatically.
 - Dark, light, or system theme. Sora for UI, JetBrains Mono for labels.
 - HTTPS upgrades by default, third-party cookies disabled, Safe Browsing enabled.
 
@@ -56,6 +58,8 @@ app/src/main/java/com/screen/browser/
 ├── BrowserViewModel.kt      screen state, settings, tabs, fire orchestration
 ├── ScreenApp.kt             Application
 ├── AppLog.kt                debug-only logcat output and in-memory entries
+├── crash/
+│   └── CrashReporter.kt     local uncaught-exception reports
 ├── browser/
 │   ├── BrowserTab.kt        one WebView + its state
 │   ├── BrowserWebViewClient.kt   blocking, HTTPS upgrade, external intents
@@ -80,6 +84,7 @@ app/src/main/java/com/screen/browser/
     ├── PrivacyDashboardSheet.kt
     ├── SettingsScreen.kt
     ├── DebugLogScreen.kt    in-app debug event viewer
+    ├── CrashReportsScreen.kt local crash report viewer
     ├── BookmarksScreen.kt / HistoryScreen.kt
     ├── FireOverlay.kt       burn animation
     ├── ScreenAppRoot.kt     navigation + WebView host

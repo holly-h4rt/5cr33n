@@ -59,6 +59,8 @@ fun SettingsScreen(
     onTheme: (AppTheme) -> Unit,
     onClearData: () -> Unit,
     onOpenDebugLog: () -> Unit,
+    crashReportCount: Int,
+    onOpenCrashReports: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
 
@@ -225,6 +227,20 @@ fun SettingsScreen(
                         onClick = onOpenDebugLog,
                     )
                 }
+            }
+
+            item { SectionHeader("SUPPORT") }
+            item {
+                SettingActionRow(
+                    icon = Icons.Rounded.BugReport,
+                    title = "Crash reports",
+                    subtitle = when (crashReportCount) {
+                        0 -> "No local crash reports"
+                        1 -> "1 local crash report"
+                        else -> "$crashReportCount local crash reports"
+                    },
+                    onClick = onOpenCrashReports,
+                )
             }
 
             item { SectionHeader("ABOUT") }

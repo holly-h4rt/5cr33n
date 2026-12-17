@@ -1,13 +1,18 @@
 package com.screen.browser
 
 import android.app.Application
+import android.content.ClipData
 import android.content.Context
+import android.content.Intent
 import android.webkit.WebView
+import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.screen.browser.browser.TabManager
 import com.screen.browser.browser.TabSnapshot
 import com.screen.browser.browser.UrlUtils
+import com.screen.browser.crash.CrashReport
+import com.screen.browser.crash.CrashReporter
 import com.screen.browser.data.AppSettings
 import com.screen.browser.data.AppTheme
 import com.screen.browser.data.LibraryRepository
@@ -38,6 +43,7 @@ sealed interface Screen {
     data object Bookmarks : Screen
     data object History : Screen
     data object DebugLog : Screen
+    data object CrashReports : Screen
 }
 
 class BrowserViewModel(application: Application) : AndroidViewModel(application) {
@@ -57,6 +63,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     val settings: StateFlow<AppSettings> = settingsRepository.settings
     val debugLogs: StateFlow<List<DebugLogEntry>> = AppLog.entries
+    val crashReports: StateFlow<List<CrashReport>> = CrashReporter.reports
     val tabs: StateFlow<List<TabSnapshot>> = tabManager.tabs
     val activeTab: StateFlow<TabSnapshot?> = tabManager.activeTab
 
@@ -244,6 +251,29 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun clearDebugLog() = AppLog.clear()
 
+    fun shareCrashReport(report: CrashReport) {
+        if (!report.file.exists()) {
+            CrashReporter.refresh()
+            return
+        }
+        val app = getApplication<Application>()
+        val uri = FileProvider.getUriForFile(app, "${app.packageName}.fileprovider", report.file)
+        val send = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_STREAM, uri)
+            clipData = ClipData.newUri(app.contentResolver, "5cr33n crash report", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        runCatching {
+            app.startActivity(
+                Intent.createChooser(send, "Share crash report")
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+            )
+        }.onFailure { AppLog.w("Share crash report failed", it) }
+    }
+
+    fun clearCrashReports() = CrashReporter.clear()
+
     fun clearOnExitIfNeeded() {
         if (!settingsRepository.current.clearOnExit) return
         AppLog.d("Clear on exit requested")
@@ -268,7 +298,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
                 }
                 return true
             }
-            Screen.DebugLog -> {
+            Screen.DebugLog, Screen.CrashReports -> {
                 _screen.value = Screen.Settings
                 return true
             }
