@@ -103,4 +103,19 @@ class TabManagerTest {
         manager.closeTab(tabId)
         assertNull(manager.webView(tabId, activity))
     }
+
+    @Test
+    @Config(sdk = [33])
+    fun `page visits are forwarded without recursive callback`() {
+        val visits = mutableListOf<Pair<String, String>>()
+        manager.onPageVisited = { url, title -> visits += url to title }
+        val activity = Robolectric.buildActivity(Activity::class.java).setup().get()
+        val tabId = manager.openTab("https://example.com/")
+        val view = manager.webView(tabId, activity)
+
+        assertNotNull(view)
+        view!!.webViewClient.onPageFinished(view, "https://example.com/page")
+
+        assertEquals(1, visits.count { it.first == "https://example.com/page" })
+    }
 }
