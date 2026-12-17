@@ -200,6 +200,13 @@ fun ScreenAppRoot(viewModel: BrowserViewModel) {
                         onClear = viewModel::clearDebugLog,
                     )
 
+                    Screen.CrashReports -> CrashReportsScreen(
+                        reports = crashReports,
+                        onBack = { viewModel.navigate(Screen.Settings) },
+                        onShare = viewModel::shareCrashReport,
+                        onClear = viewModel::clearCrashReports,
+                    )
+
                     Screen.Bookmarks -> BookmarksScreen(
                         bookmarks = bookmarks,
                         onBack = {

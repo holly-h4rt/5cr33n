@@ -81,6 +81,7 @@ app/src/main/java/com/screen/browser/
     ├── PrivacyDashboardSheet.kt
     ├── SettingsScreen.kt
     ├── DebugLogScreen.kt    in-app debug event viewer
+    ├── CrashReportsScreen.kt local crash report viewer
     ├── BookmarksScreen.kt / HistoryScreen.kt
     ├── FireOverlay.kt       burn animation
     ├── ScreenAppRoot.kt     navigation + WebView host

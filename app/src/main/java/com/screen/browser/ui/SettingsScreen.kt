@@ -275,6 +275,20 @@ fun SettingsScreen(
                 }
             }
 
+            item { SectionHeader("SUPPORT") }
+            item {
+                SettingActionRow(
+                    icon = Icons.Rounded.BugReport,
+                    title = "Crash reports",
+                    subtitle = when (crashReportCount) {
+                        0 -> "No local crash reports"
+                        1 -> "1 local crash report"
+                        else -> "$crashReportCount local crash reports"
+                    },
+                    onClick = onOpenCrashReports,
+                )
+            }
+
             item { SectionHeader("ABOUT") }
             item {
                 Column(Modifier.padding(vertical = 6.dp)) {
