@@ -25,11 +25,19 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Install Android SDK platform
+        run: |
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          yes | "$SDKMANAGER" --install "platforms;android-37.2" "build-tools;37.0.0"
+
       - name: Verify Android SDK
         run: |
           test -n "$ANDROID_HOME"
-          test -d "$ANDROID_HOME/platforms/android-34"
-          test -d "$ANDROID_HOME/build-tools/34.0.0"
+          test -d "$ANDROID_HOME/platforms/android-37.2"
+          test -d "$ANDROID_HOME/build-tools/37.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0

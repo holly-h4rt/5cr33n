@@ -65,6 +65,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     val settings: StateFlow<AppSettings> = settingsRepository.settings
     val debugLogs: StateFlow<List<DebugLogEntry>> = AppLog.entries
     val hasCapturedLog: StateFlow<Boolean> = AppLog.hasCapturedLog
+    val crashReports: StateFlow<List<CrashReport>> = CrashReporter.reports
     val tabs: StateFlow<List<TabSnapshot>> = tabManager.tabs
     val activeTab: StateFlow<TabSnapshot?> = tabManager.activeTab
 
@@ -328,7 +329,6 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     override fun onCleared() {
         tabManager.destroy()
-        super.onCleared()
     }
 
     fun onBack(): Boolean {

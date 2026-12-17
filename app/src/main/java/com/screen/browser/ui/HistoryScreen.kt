@@ -35,13 +35,13 @@ import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.screen.browser.data.db.HistoryEntry
 import com.screen.browser.ui.theme.Rose
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,7 +53,7 @@ fun HistoryScreen(
     onClearAll: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
-    val formatter = SimpleDateFormat("d MMM · HH:mm", Locale.getDefault())
+    val formatter = SimpleDateFormat("d MMM · HH:mm", LocalLocale.current.platformLocale)
 
     Scaffold(
         containerColor = colors.background,

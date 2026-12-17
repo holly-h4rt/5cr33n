@@ -7,12 +7,14 @@ import android.content.ContextWrapper
 import android.content.MutableContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.net.Uri
 import android.view.ContextThemeWrapper
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebSettings
 import android.webkit.WebView
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.scale
+import androidx.core.net.toUri
 import com.screen.browser.AppLog
 import com.screen.browser.R
 import com.screen.browser.data.SettingsRepository
@@ -107,7 +109,7 @@ class BrowserTab(
 
     internal fun requestInsecureFallback(httpsUrl: String) {
         if (destroyed) return
-        val uri = runCatching { Uri.parse(httpsUrl) }.getOrNull() ?: return
+        val uri = runCatching { httpsUrl.toUri() }.getOrNull() ?: return
         if (!uri.scheme.equals("https", ignoreCase = true)) return
         val fallback = uri.buildUpon().scheme("http").build().toString()
         if (insecureFallbackUrl != fallback) {
@@ -180,14 +182,9 @@ class BrowserTab(
         val web = peekView() ?: return
         if (web.width <= 0 || web.height <= 0) return
         runCatching {
-            val full = Bitmap.createBitmap(web.width, web.height, Bitmap.Config.ARGB_8888)
+            val full = createBitmap(web.width, web.height, Bitmap.Config.ARGB_8888)
             web.draw(Canvas(full))
-            val scaled = Bitmap.createScaledBitmap(
-                full,
-                max(1, web.width / 4),
-                max(1, web.height / 4),
-                true,
-            )
+            val scaled = full.scale(max(1, web.width / 4), max(1, web.height / 4))
             if (scaled !== full) full.recycle()
             thumbnail = scaled
         }
@@ -243,7 +240,7 @@ class BrowserTab(
     }
 
     private fun resolveUrl(url: String): String? {
-        val scheme = runCatching { Uri.parse(url).scheme?.lowercase() }.getOrNull() ?: return null
+        val scheme = runCatching { url.toUri().scheme?.lowercase() }.getOrNull() ?: return null
         if (scheme !in ALLOWED_SCHEMES) return null
         if (scheme == "about" && !url.equals(ABOUT_BLANK, ignoreCase = true)) return null
         if (scheme == "http" && settingsRepository.current.httpsOnly && protectionEnabled) {

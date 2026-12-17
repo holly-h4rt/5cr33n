@@ -2,9 +2,10 @@ package com.screen.browser.browser
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.view.ViewGroup
 import android.webkit.WebView
+import androidx.core.content.edit
+import androidx.core.net.toUri
 import com.screen.browser.AppLog
 import com.screen.browser.data.SettingsRepository
 import com.screen.browser.privacy.HttpsUpgrader
@@ -213,7 +214,10 @@ class TabManager(
 
     private fun persist() {
         if (tabsById.isEmpty()) {
-            prefs.edit().remove(KEY_TABS).remove(KEY_ACTIVE).apply()
+            prefs.edit {
+                remove(KEY_TABS)
+                remove(KEY_ACTIVE)
+            }
             return
         }
 
@@ -226,10 +230,10 @@ class TabManager(
                     .put("title", tab.title),
             )
         }
-        prefs.edit()
-            .putString(KEY_TABS, array.toString())
-            .putString(KEY_ACTIVE, _activeTabId.value)
-            .apply()
+        prefs.edit {
+            putString(KEY_TABS, array.toString())
+            putString(KEY_ACTIVE, _activeTabId.value)
+        }
     }
 
     private fun restore() {
@@ -254,7 +258,7 @@ class TabManager(
     }
 
     private fun openExternal(url: String) {
-        val uri = runCatching { Uri.parse(url) }.getOrNull() ?: return
+        val uri = runCatching { url.toUri() }.getOrNull() ?: return
         val scheme = uri.scheme?.lowercase() ?: return
         if (scheme in BLOCKED_EXTERNAL_SCHEMES) return
 

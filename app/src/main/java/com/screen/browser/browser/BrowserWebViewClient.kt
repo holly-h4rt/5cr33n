@@ -1,7 +1,6 @@
 package com.screen.browser.browser
 
 import android.graphics.Bitmap
-import android.net.Uri
 import android.net.http.SslError
 import android.webkit.SslErrorHandler
 import android.webkit.WebResourceError
@@ -9,6 +8,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.core.net.toUri
 import com.screen.browser.AppLog
 import com.screen.browser.data.SettingsRepository
 import com.screen.browser.privacy.HttpsUpgrader
@@ -32,7 +32,7 @@ class BrowserWebViewClient(
         if (!current.trackerBlocking || !tab.protectionEnabled) return null
 
         val requestHost = request.url?.host ?: return null
-        val pageHost = view.url?.let { Uri.parse(it).host }
+        val pageHost = view.url?.let { it.toUri().host }
         if (!blocker.shouldBlock(pageHost, requestHost)) return null
 
         tab.recordBlocked(requestHost)
