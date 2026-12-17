@@ -93,7 +93,7 @@ line. Subdomains match automatically.
 
 ## Privacy model
 
-- No telemetry, crash reporting, push, or remote config SDKs.
+- No telemetry, remote crash reporting, push, or remote config SDKs.
 - The only network traffic is the pages and subresources you navigate to.
 - Requests to listed tracker domains are blocked when they are third-party to the page.
   First-party requests are never blocked by the list.
@@ -111,7 +111,8 @@ the WebView engine. It reduces tracking, it does not make you invisible.
 
 ## Tests
 
-Unit tests cover URL detection, tracker matching, HTTPS upgrade behavior, and grading:
+Unit tests cover URL detection, tracker matching, HTTPS upgrades, cookie clearing,
+privacy grading, tab management, debug logging, and crash report storage:
 
 ```bash
 ./gradlew testDebugUnitTest
