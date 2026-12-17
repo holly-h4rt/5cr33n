@@ -3,14 +3,15 @@
 ## Project
 
 5cr33n is a privacy-first Android browser: Kotlin, Jetpack Compose, WebView, Room,
-DataStore. Package `com.screen.browser`. `minSdk 26`, `targetSdk 34`, `arm64-v8a` only.
+DataStore. Package `com.screen.browser`. `minSdk 26`, `targetSdk 37`,
+`compileSdk 37.2`, `arm64-v8a` and `x86_64` (ChromeOS).
 
 ## Build and test
 
 ```bash
 ./gradlew assembleDebug          # APK at app/build/outputs/apk/debug/app-debug.apk
 ./gradlew testDebugUnitTest      # JVM tests (URL, tracker, HTTPS, grade)
-./gradlew lintDebug              # must stay at 0 errors
+./gradlew lintDebug              # must stay at 0 issues
 ./gradlew connectedDebugAndroidTest  # needs a device/emulator
 ```
 
@@ -25,7 +26,7 @@ untracked.
 - `BrowserTab` must not name a property `settings`: it shadows `WebView.settings`
   inside `apply` blocks. Use `settingsRepository`.
 - `BrowserWebViewClient` blocks third-party tracker requests and upgrades HTTP to HTTPS.
-  `view.url` is a `String`; parse with `Uri.parse` before reading `host`.
+  `view.url` is a `String`; parse with `toUri()` before reading `host`.
 - `privacy/TrackerBlocker` matches registrable domains and only blocks third-party
   requests. The list is `app/src/main/assets/blocklist.txt`.
 - Fire flow: navigate Home first, wait 150 ms so Compose detaches WebViews, then destroy

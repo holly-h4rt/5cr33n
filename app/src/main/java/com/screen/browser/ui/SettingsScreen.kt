@@ -67,6 +67,8 @@ fun SettingsScreen(
     hasCapturedLog: Boolean,
     onShareCapturedLog: () -> Unit,
     onClearCapturedLog: () -> Unit,
+    crashReportCount: Int,
+    onOpenCrashReports: () -> Unit,
 ) {
     val colors = MaterialTheme.colorScheme
 

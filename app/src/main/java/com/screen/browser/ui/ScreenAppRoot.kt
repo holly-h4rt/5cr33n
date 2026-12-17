@@ -45,6 +45,7 @@ fun ScreenAppRoot(viewModel: BrowserViewModel) {
         val history by viewModel.history.collectAsStateWithLifecycle()
         val debugLogs by viewModel.debugLogs.collectAsStateWithLifecycle()
         val hasCapturedLog by viewModel.hasCapturedLog.collectAsStateWithLifecycle()
+        val crashReports by viewModel.crashReports.collectAsStateWithLifecycle()
         val burning by viewModel.burning.collectAsStateWithLifecycle()
         val findVisible by viewModel.findVisible.collectAsStateWithLifecycle()
 
@@ -192,6 +193,8 @@ fun ScreenAppRoot(viewModel: BrowserViewModel) {
                         hasCapturedLog = hasCapturedLog,
                         onShareCapturedLog = viewModel::shareCapturedLog,
                         onClearCapturedLog = viewModel::clearCapturedLog,
+                        crashReportCount = crashReports.size,
+                        onOpenCrashReports = { viewModel.navigate(Screen.CrashReports) },
                     )
 
                     Screen.DebugLog -> DebugLogScreen(

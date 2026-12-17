@@ -33,7 +33,7 @@ inside the APK, and the fire button wipes everything the app stored.
 
 ## Build
 
-Requirements: JDK 17 and Android SDK platform 34.
+Requirements: JDK 17 and Android SDK platform 37.2.
 
 ```bash
 ./gradlew assembleDebug
@@ -41,7 +41,7 @@ Requirements: JDK 17 and Android SDK platform 34.
 
 The APK lands in `app/build/outputs/apk/debug/app-debug.apk`.
 
-The app targets `arm64-v8a` only, with `minSdk 26` and `targetSdk 34`.
+The app targets `arm64-v8a` and `x86_64` (ChromeOS), with `minSdk 26`, `targetSdk 37`, and `compileSdk 37.2`.
 
 For a local SDK path, create `local.properties` (ignored by git):
 
